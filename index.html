@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WALA LNG</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: Arial;
+}
+
+body {
+  min-height: 100vh;
+  background: linear-gradient(160deg, #ff9a9e, #fad0c4);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+/* MAIN */
+.container {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+}
+
+/* VIDEO */
+.top-video {
+  width: 250px;
+  border-radius: 15px;
+}
+
+/* TITLE */
+h1 {
+  font-size: 20px;
+}
+/* BUTTONS */
+.buttons {
+  display: flex;
+  gap: 15px;
+}
+
+button {
+  padding: 12px 20px;
+  font-size: 16px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+/* YES */
+.yes {
+  background: hotpink;
+  color: white;
+  transition: transform 0.2s ease;
+}
+
+/* NO */
+.no {
+  background: gray;
+  color: white;
+  position: relative;
+}
+
+
+
+/* INPUT BOX */
+.input-box {
+  background: rgba(255,255,255,0.7);
+  padding: 20px;
+  border-radius: 15px;
+
+  width: 420px;      /* 👈 palapad */
+  min-height: 250px; /* 👈 pahabain */
+
+  backdrop-filter: blur(5px);
+}
+
+#letterBox {
+  white-space: pre-line;
+  margin-top: 10px;
+
+  min-height: 100px;
+}
+
+/* INPUT */
+input {
+  padding: 8px;
+  border-radius: 8px;
+  border: none;
+  width: 100%;
+  text-align: center;
+  margin-top: 10px;
+}
+
+/* LETTER */
+#letterBox {
+  white-space: pre-line;
+  margin-top: 10px;
+}
+
+/* HEART */
+.heart {
+  position: absolute;
+  bottom: -20px;
+  animation: floatUp linear forwards;
+}
+
+@keyframes floatUp {
+  from { transform: translateY(0); opacity: 1; }
+  to { transform: translateY(-120vh); opacity: 0; }
+}
+
+/* BURST */
+.burst {
+  position: absolute;
+  font-size: 20px;
+  animation: explode 0.8s ease forwards;
+}
+
+@keyframes explode {
+  to {
+    transform: translate(var(--x), var(--y)) scale(1.5);
+    opacity: 0;
+  }
+}
+</style>
+
+</head>
+<body>
+
+<div id="app"></div>
+
+<script>
+
+const app = document.getElementById("app");
+
+let yesSize = 1;
+let noCount = 0;
+
+/* START SCREEN */
+app.innerHTML = `
+<div class="container">
+
+  <video class="top-video" autoplay loop muted>
+    <source src="video2.mp4">
+  </video>
+
+  <h1>Crush mo ba ako? 😳</h1>
+
+  <div class="buttons">
+    <button class="yes" id="yesBtn">YES 💖</button>
+    <button class="no" id="noBtn">NO 😅</button>
+  </div>
+
+</div>
+`;
+
+const yesBtn = document.getElementById("yesBtn");
+const noBtn = document.getElementById("noBtn");
+
+/* ❌ NO FIXED MOVEMENT (INSIDE BUTTON AREA ONLY) */
+noBtn.addEventListener("click", () => {
+  noCount++;
+
+  yesSize += 0.2;
+  yesBtn.style.transform = `scale(${yesSize})`;
+
+  const parent = document.querySelector(".buttons");
+
+  // SAFE AREA INSIDE BUTTON BOX
+  const maxX = parent.clientWidth - noBtn.clientWidth;
+  const maxY = parent.clientHeight - noBtn.clientHeight;
+
+  const x = Math.random() * maxX;
+  const y = Math.random() * maxY;
+
+  noBtn.style.left = x + "px";
+  noBtn.style.top = y + "px";
+
+  if (noCount >= 3) noBtn.remove();
+});
+
+/* YES CLICK */
+yesBtn.addEventListener("click", () => {
+  app.innerHTML = `
+  <div class="container">
+
+    <video class="top-video" autoplay loop muted>
+      <source src="vide1.mp4">
+    </video>
+
+    <h1>Yieee 😍💖</h1>
+    <p>Alam ko naman eh 😎</p>
+    <p>Alam mo ba… matagal na kitang gusto 😁</p>
+      <p>Ngayon official na tayo💖</p>
+
+    <div class="input-box">
+      <h3>Enter your name 💖</h3>
+      <input id="nameInput" placeholder="Your name...">
+      <button onclick="showLetter()">Submit</button>
+
+      <div id="letterBox"></div>
+    </div>
+
+  </div>
+  `;
+
+  for (let i = 0; i < 30; i++) createBurst();
+});
+
+/* TYPE LETTER */
+function showLetter() {
+  const name = document.getElementById("nameInput").value;
+
+  const text = `💌 Hello ${name},
+
+Hindi ako perpekto—hindi bida sa kwento,
+Pero sa bawat pahina, ikaw ang laman nito.
+Tahimik lang akong nakatingin sa’yo,
+Habang iba ang pinipili mong maging mundo.
+
+Hindi ako nanlalamang—hindi rin nagmamadali,
+Pero kung puso ang laban, hindi ako magpapahuli.
+Kasi sa dami ng dumaan at dumating sa’yo,
+Ako lang ang handang manatili nang totoo.`;
+
+  const box = document.getElementById("letterBox");
+  box.innerHTML = "";
+
+  let i = 0;
+
+  function type() {
+    if (i < text.length) {
+      box.innerHTML = text.substring(0, i + 1) + "<span>▌</span>";
+      i++;
+      setTimeout(type, 60);
+    } else {
+      box.innerHTML = text;
+    }
+  }
+
+  type();
+}
+
+/* HEARTS */
+function createHeart() {
+  const h = document.createElement("div");
+  h.classList.add("heart");
+
+  const arr = ["💖","💘","💝","💗","💓"];
+  h.innerHTML = arr[Math.floor(Math.random()*arr.length)];
+
+  h.style.left = Math.random() * 100 + "vw";
+  h.style.animationDuration = (Math.random()*3+3)+"s";
+
+  document.body.appendChild(h);
+  setTimeout(() => h.remove(), 6000);
+}
+setInterval(createHeart, 300);
+
+/* BURST */
+function createBurst() {
+  const b = document.createElement("div");
+  b.classList.add("burst");
+
+  const arr = ["💖","💘","💝","💗","💓"];
+  b.innerHTML = arr[Math.floor(Math.random()*arr.length)];
+
+  b.style.left = "50%";
+  b.style.top = "50%";
+
+  b.style.setProperty("--x", (Math.random()*300-150)+"px");
+  b.style.setProperty("--y", (Math.random()*300-150)+"px");
+
+  document.body.appendChild(b);
+  setTimeout(() => b.remove(), 800);
+}
+
+</script>
+
+</body>
+</html>
